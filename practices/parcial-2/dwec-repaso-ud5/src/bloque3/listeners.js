@@ -9,18 +9,24 @@
 //   - e.currentTarget es el botón (el que escucha), aunque se pulse el <span> de dentro (eso es e.target).
 //   - La función tiene NOMBRE: así removeEventListener recibe la MISMA y la puede quitar.
 export function vigilar(boton, salida) {
-  function alPulsar(e) {
-    salida.textContent = `${e.type} en ${e.currentTarget.dataset.accion}`;
-  }
-  boton.addEventListener("click", alPulsar);
-  return () => boton.removeEventListener("click", alPulsar);
+	function alPulsar(e) {
+		salida.textContent = `${e.type} en ${e.currentTarget.dataset.accion}`;
+	}
+	boton.addEventListener('click', alPulsar);
+	return () => boton.removeEventListener('click', alPulsar);
 }
 
 // 🪜 ESCALERA ──────────────────────────────────────────────────────────────────
 // 🪜 1 · La PRIMERA vez que se pulse el botón, llama a accion(id) con el data-id del botón como número.
 //        Las siguientes veces, nada.   <button data-id="7">  →  accion(7), una sola vez
 export function soloUnaVez(boton, accion) {
-  throw new Error("Sin hacer");
+	boton.addEventListener(
+		'click',
+		() => {
+			accion(Number(boton.dataset.id));
+		},
+		{ once: true },
+	);
 }
 
 // 🪜 2 · En el campo de las horas (<input type="number">), con el teclado:
@@ -30,7 +36,15 @@ export function soloUnaVez(boton, accion) {
 //        - con cualquier otra tecla, nada.
 //        Si pone "2" → ArrowUp → "2.5".
 export function flechasHoras(campo) {
-  throw new Error("Sin hacer");
+	campo.addEventListener('keydown', (e) => {
+		e.preventDefault();
+
+		if (e.key === 'ArrowUp') {
+			campo.value = Number(campo.value) + 0.5;
+		} else if (e.key === 'ArrowDown') {
+			campo.value = Number(campo.value) < 1 ? 0.5 : Number(campo.value) - 0.5;
+		}
+	});
 }
 
 // ✍️ TU TURNO ─────────────────────────────────────────────────────────────────
@@ -42,21 +56,35 @@ export function flechasHoras(campo) {
 //        desconectar(): a partir de ahí, los clics ya no suman.
 //        Cuidado con `this` dentro del listener, y con qué función le das a removeEventListener.
 export class MarcadorHoras {
-  constructor(boton, salida) {
-    throw new Error("Sin hacer");
-  }
+	#horas = 0;
+	#boton;
+	#salida;
+	#listener;
 
-  sumar(paso) {
-    throw new Error("Sin hacer");
-  }
+	constructor(boton, salida) {
+		this.#boton = boton;
+		this.#salida = salida;
 
-  get horas() {
-    throw new Error("Sin hacer");
-  }
+		this.#listener = () => {
+			const paso = Number(this.#boton.dataset.paso);
+			this.sumar(paso);
+		};
 
-  desconectar() {
-    throw new Error("Sin hacer");
-  }
+		this.#boton.addEventListener('click', this.#listener);
+	}
+
+	sumar(paso) {
+		this.#horas += paso;
+		this.#salida.textContent = `${this.#horas} h`;
+	}
+
+	get horas() {
+		return this.#horas;
+	}
+
+	desconectar() {
+		this.#boton.removeEventListener('click', this.#listener);
+	}
 }
 
 // ➕ OPCIONAL (para ir a por nota) · Atajos de teclado de la página. UN listener de keydown en raiz:
@@ -65,5 +93,5 @@ export class MarcadorHoras {
 //        - «Escape» → acciones.cerrar(), esté donde esté el foco (también dentro de un campo).
 //        Devuelve una función que quita los atajos.
 export function atajos(raiz, acciones) {
-  throw new Error("Sin hacer");
+	throw new Error('Sin hacer');
 }

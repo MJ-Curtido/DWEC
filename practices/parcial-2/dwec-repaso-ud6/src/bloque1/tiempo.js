@@ -5,14 +5,18 @@
 // 👀 EJEMPLO RESUELTO ─────────────────────────────────────────────────────────
 // setTimeout no devuelve una promesa: se «envuelve» en una. resolve se llama cuando salta el temporizador.
 export function esperar(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+	return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 // 🪜 ESCALERA ──────────────────────────────────────────────────────────────────
 // 🪜 1 · Una promesa que, pasados `ms` milisegundos, se cumple con el texto del aviso de recogida:
 //        avisoDeRecogida({ cliente: "Ana", bici: "BH" }, 50) → (a los 50 ms) "Ana: tu BH está lista"
 export function avisoDeRecogida(reparacion, ms) {
-  throw new Error("Sin hacer");
+	return new Promise((resolve) => {
+		setTimeout(() => {
+			resolve(`${reparacion.cliente}: tu ${reparacion.bici} está lista`);
+		}, ms);
+	});
 }
 
 // ✍️ TU TURNO ─────────────────────────────────────────────────────────────────
@@ -21,7 +25,19 @@ export function avisoDeRecogida(reparacion, ms) {
 //        han salido (que no tiene por qué ser el del array).
 //        programarAvisos([{ ms: 60, texto: "B" }, { ms: 20, texto: "A" }]) → escribe A, luego B → se cumple con ["A", "B"]
 export function programarAvisos(avisos) {
-  throw new Error("Sin hacer");
+	const result = [];
+
+	const notices = avisos.map((e) => {
+		return new Promise((resolve) => {
+			setTimeout(() => {
+				console.log(e.texto);
+				result.push(e.texto);
+				resolve();
+			}, e.ms);
+		});
+	});
+
+	return Promise.all(notices).then(() => result);
 }
 
 // ✍️ 2 · Un aviso que se puede cancelar. Devuelve un objeto { promesa, cancelar }:
@@ -29,5 +45,25 @@ export function programarAvisos(avisos) {
 //        - cancelar(): para el temporizador (clearTimeout) y la promesa se RECHAZA con new Error("Cancelado").
 //          Si ya se había cumplido, cancelar() no hace nada.
 export function cancelable(ms, valor) {
-  throw new Error("Sin hacer");
+	let timer = null;
+	let rejectPromise = null;
+	let finished = false;
+
+	const promesa = new Promise((resolve, reject) => {
+		rejectPromise = reject;
+
+		timer = setTimeout(() => {
+			finished = true;
+			resolve(valor);
+		}, ms);
+	});
+
+	const cancelar = () => {
+		if (!finished) {
+			clearTimeout(timer);
+			rejectPromise(new Error('Cancelado'));
+		}
+	};
+
+	return { promesa, cancelar };
 }

@@ -3,12 +3,12 @@
 // Comprueba con:  docker compose run --rm web npm run comprobar 5
 // Las funciones reciben `storage` y lo usan igual que localStorage (getItem, setItem, removeItem). En la página les
 // pasarías localStorage; el comprobador les pasa uno de mentira que, como el de verdad, solo guarda TEXTOS.
-import { Reparacion, ReparacionUrgente } from "../modelo/reparacion.js";
+import { Reparacion, ReparacionUrgente } from '../modelo/reparacion.js';
 
 // 👀 EJEMPLO RESUELTO ─────────────────────────────────────────────────────────
 // localStorage solo guarda textos: el valor se pasa a JSON antes de guardarlo.
 export function guardarJSON(storage, clave, valor) {
-  storage.setItem(clave, JSON.stringify(valor));
+	storage.setItem(clave, JSON.stringify(valor));
 }
 
 // ➕ PARA IR A POR NOTA (opcional) ──────────────────────────────────────────────────
@@ -17,11 +17,11 @@ export function guardarJSON(storage, clave, valor) {
 //        asignacionesATexto(new Map([["Lucía", [1, 2]]])) → '[["Lucía",[1,2]]]'
 //        textoAAsignaciones('[["Lucía",[1,2]]]')          → Map(1) { "Lucía" => [1, 2] }
 export function asignacionesATexto(mapa) {
-  throw new Error("Sin hacer");
+	throw new Error('Sin hacer');
 }
 
 export function textoAAsignaciones(texto) {
-  throw new Error("Sin hacer");
+	throw new Error('Sin hacer');
 }
 
 // ✍️ TU TURNO ─────────────────────────────────────────────────────────────────
@@ -30,14 +30,33 @@ export function textoAAsignaciones(texto) {
 //        - lo guardado no es JSON válido (alguien lo ha tocado desde las DevTools): ¡que no reviente!
 //        Un 0, un "" o un false guardados SÍ son valores válidos.
 export function leerJSON(storage, clave, porDefecto) {
-  throw new Error("Sin hacer");
+	const text = storage.getItem(clave);
+
+	if (text === null || text === 'null') {
+		return porDefecto;
+	}
+
+	try {
+		return JSON.parse(text);
+	} catch (error) {
+		return porDefecto;
+	}
 }
 
 // ✍️ 2 · Lo que devolvería un toJSON() de Reparacion: un objeto PLANO con todo lo necesario para reconstruirla.
 //        { tipo, id, cliente, bici, horas, entrada: la fecha en texto ISO (toISOString), estado, piezas }
 //        (JSON.stringify(reparacion) solo ve las propiedades públicas: sin estado, ni piezas, ni tipo)
 export function reparacionAJSON(reparacion) {
-  throw new Error("Sin hacer");
+	return {
+		tipo: reparacion.tipo,
+		id: reparacion.id,
+		cliente: reparacion.cliente,
+		bici: reparacion.bici,
+		horas: reparacion.horas,
+		entrada: reparacion.entrada.toISOString(),
+		estado: reparacion.estado,
+		piezas: reparacion.piezas,
+	};
 }
 
 // ✍️ 3 · La fábrica inversa (el «static desde(datos)» de la UD6): de esos datos planos, otra vez una instancia.
@@ -45,11 +64,46 @@ export function reparacionAJSON(reparacion) {
 //        - conserva el id y la fecha de entrada (el constructor admite { id, entrada });
 //        - vuelve a añadir sus piezas, y recupera el estado con empezar() / terminar() (estado no se puede asignar).
 export function reparacionDesdeJSON(datos) {
-  throw new Error("Sin hacer");
+	const saved = {
+		id: datos.id,
+		entrada: new Date(datos.entrada),
+	};
+
+	const rep =
+		datos.tipo === 'urgente'
+			? new ReparacionUrgente(datos.cliente, datos.bici, datos.horas, saved)
+			: new Reparacion(datos.cliente, datos.bici, datos.horas, saved);
+
+	for (const pieza of datos.piezas) {
+		rep.anadirPieza(pieza);
+	}
+
+	if (datos.estado === 'en-taller') {
+		rep.empezar();
+	} else if (datos.estado === 'lista') {
+		rep.empezar();
+		rep.terminar();
+	}
+
+	return rep;
 }
 
 // ✍️ 4 · Las reparaciones guardadas en la clave "taller:reparaciones" (un array de datos planos), como INSTANCIAS.
 //        Si no hay nada, está roto o no es un array: []. Las que no se pueden reconstruir se saltan.
 export function cargarReparaciones(storage) {
-  throw new Error("Sin hacer");
+	const data = storage.getItem('taller:reparaciones');
+
+	if (!Array.isArray(data)) {
+		return [];
+	}
+
+	const reps = [];
+
+	for (const element of data) {
+		try {
+			reps.push(reparacionDesdeJSON(element));
+		} catch (error) {}
+	}
+
+	return reps;
 }

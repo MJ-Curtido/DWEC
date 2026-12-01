@@ -3,21 +3,27 @@
 // Comprueba con:  docker compose run --rm web npm run comprobar 4
 // Cada función recibe `fetchFn` y la usa igual que fetch: fetchFn(url, opciones). Por defecto es el fetch de verdad
 // (en la página); el comprobador te pasa uno de mentira que responde 200, 404, 500, se queda sin red o no contesta.
-import { ErrorEstado, ErrorTaller } from "../modelo/errores.js";
-import { Reparacion, ReparacionUrgente } from "../modelo/reparacion.js";
+import { ErrorEstado, ErrorTaller } from '../modelo/errores.js';
+import { Reparacion, ReparacionUrgente } from '../modelo/reparacion.js';
 
 // 👀 EJEMPLO RESUELTO ─────────────────────────────────────────────────────────
 // El código de estado de una URL. fetch se cumple en cuanto llegan las cabeceras: aquí no hace falta leer el cuerpo.
 export async function estadoDe(url, fetchFn = fetch) {
-  const res = await fetchFn(url);
-  return res.status;
+	const res = await fetchFn(url);
+	return res.status;
 }
 
 // 🪜 ESCALERA ──────────────────────────────────────────────────────────────────
 // 🪜 1 · Las opciones de fetch para ENVIAR `datos` en JSON con un POST:
 //        opcionesPOST({ id: 7 }) → { method: "POST", headers: { "Content-Type": "application/json" }, body: '{"id":7}' }
 export function opcionesPOST(datos) {
-  throw new Error("Sin hacer");
+	return {
+		method: 'POST',
+		headers: {
+			'Content-Type': 'application/json',
+		},
+		body: JSON.stringify(datos),
+	};
 }
 
 // ✍️ TU TURNO ─────────────────────────────────────────────────────────────────
@@ -25,7 +31,19 @@ export function opcionesPOST(datos) {
 //        - la respuesta llega pero NO es ok (404, 500…): new ErrorTaller(`HTTP ${status} en ${url}`, { status, url });
 //        - fetch se rechaza (sin red): new ErrorTaller("Sin conexión con el servidor", { url }).
 export async function pedirJSON(url, fetchFn = fetch) {
-  throw new Error("Sin hacer");
+	let res;
+
+	try {
+		res = await fetchFn(url);
+	} catch (e) {
+		throw new ErrorTaller('Sin conexión con el servidor', { url });
+	}
+
+	if (!res.ok) {
+		throw new ErrorTaller(`HTTP ${res.status} en ${url}`, { status: res.status, url });
+	}
+
+	return await res.json();
 }
 
 // ✍️ 2 · Envía una reparación TERMINADA al programa de facturas con un POST (usa opcionesPOST).
@@ -34,7 +52,25 @@ export async function pedirJSON(url, fetchFn = fetch) {
 //        - Si la respuesta no es ok: new ErrorTaller(`HTTP ${status} en ${url}`, { status, url }).
 //        - Devuelve lo que responde el servidor (en JSON), p. ej. { ticket: "T-7" }.
 export async function enviarReparacion(reparacion, url, fetchFn = fetch) {
-  throw new Error("Sin hacer");
+	if (reparacion.estado !== 'lista') {
+		throw new ErrorEstado(reparacion.id, reparacion.estado);
+	}
+
+	const data = {
+		id: reparacion.id,
+		cliente: reparacion.cliente,
+		bici: reparacion.bici,
+		tipo: reparacion.tipo,
+		total: reparacion.total,
+	};
+
+	const res = await fetchFn(url, opcionesPOST(data));
+
+	if (!res.ok) {
+		throw new ErrorTaller(`HTTP ${res.status} en ${url}`, { status: res.status, url });
+	}
+
+	return await res.json();
 }
 
 // ✍️ 3 · Los cuatro estados. Llama a pintar(estado):
@@ -46,7 +82,28 @@ export async function enviarReparacion(reparacion, url, fetchFn = fetch) {
 //           { estado: "error", mensaje: "El proveedor tarda demasiado" }.
 //        Si haces el ➕ 4, pedirJSON no te vale (no deja pasar el signal): llama a fetchFn tú mismo.
 export async function cargarCatalogo(url, pintar, { fetchFn = fetch, limite = 3000 } = {}) {
-  throw new Error("Sin hacer");
+	pintar({ estado: 'cargando' });
+
+	try {
+		const res = await fetchFn(url);
+
+		if (!res.ok) {
+			throw new ErrorTaller(`HTTP ${res.status} en ${url}`, { status: res.status, url });
+		}
+
+		const piezas = await res.json();
+
+		if (piezas.length === 0) {
+			pintar({ estado: 'vacio' });
+		} else {
+			pintar({ estado: 'datos', piezas });
+		}
+	} catch (e) {
+		pintar({
+			estado: 'error',
+			mensaje: e.message,
+		});
+	}
 }
 
 // ✍️ 4 · Del JSON a instancias del modelo. La URL devuelve un array de objetos planos:
@@ -55,5 +112,29 @@ export async function cargarCatalogo(url, pintar, { fetchFn = fetch, limite = 30
 //        Los que no son válidos (el constructor lanza) se saltan sin parar los demás.
 //        Si la petición falla, se rechaza (usa tu pedirJSON).
 export async function traerReparaciones(url, fetchFn = fetch) {
-  throw new Error("Sin hacer");
+	const data = await pedirJSON(url, fetchFn);
+
+	const reps = [];
+
+	for (const element of data) {
+		try {
+			let rep = null;
+
+			if (element.urgente) {
+				rep = new ReparacionUrgente({
+					...element,
+					entrada: new Date(element.entrada),
+				});
+			} else {
+				rep = new Reparacion({
+					...element,
+					entrada: new Date(element.entrada),
+				});
+			}
+
+			reps.push(rep);
+		} catch (e) {}
+	}
+
+	return reps;
 }

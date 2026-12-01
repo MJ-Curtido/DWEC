@@ -18,14 +18,14 @@
 //   - Si las horas están vacías, null (Number("") daría 0, ¡y 0 no es «sin escribir»!).
 //   - Una casilla sin marcar NO aparece en el FormData: has() dice si estaba marcada.
 export function leerAlta(form) {
-  const datos = new FormData(form);
-  const horas = datos.get("horas");
-  return {
-    cliente: datos.get("cliente").trim(),
-    bici: datos.get("bici").trim(),
-    horas: horas === "" ? null : Number(horas),
-    urgente: datos.has("urgente"),
-  };
+	const datos = new FormData(form);
+	const horas = datos.get('horas');
+	return {
+		cliente: datos.get('cliente').trim(),
+		bici: datos.get('bici').trim(),
+		horas: horas === '' ? null : Number(horas),
+		urgente: datos.has('urgente'),
+	};
 }
 
 // 🪜 ESCALERA ──────────────────────────────────────────────────────────────────
@@ -33,7 +33,7 @@ export function leerAlta(form) {
 //        - null → "Indica las horas"
 //        - NaN, menos de 0.5, más de 40 o que no vaya de media en media (2.3) → "Entre 0,5 y 40 horas, de media en media"
 export function errorDeHoras(horas) {
-  throw new Error("Sin hacer");
+	throw new Error('Sin hacer');
 }
 
 // ✍️ TU TURNO ─────────────────────────────────────────────────────────────────
@@ -49,7 +49,42 @@ export function errorDeHoras(horas) {
 //        4. Si no hay errores: taller.nuevaReparacion(datos), el formulario se vacía, el foco vuelve al cliente
 //           y se llama a alCambiar(reparacionNueva) una vez.
 export function conectarAlta(form, taller, alCambiar) {
-  throw new Error("Sin hacer");
+	form.addEventListener('submit', (e) => {
+		e.preventDefault();
+
+		const { cliente, bici, horas } = leerAlta(form);
+
+		const errors = {
+			cliente: cliente.trim() ? 'Escribe el nombre del cliente' : '',
+			bici: bici.trim() ? 'Escribe qué bici es' : '',
+			horas: errorDeHoras(horas),
+		};
+
+		for (const key of ['cliente', 'bici', 'horas']) {
+			const input = form.elements[key];
+			const p = form.querySelector(`[data-error-de="${key}"]`);
+
+			if (errors[key]) {
+				p.textContent = errors[key];
+				input.setAttribute('aria-invalid', 'true');
+			} else {
+				p.textContent = '';
+				input.removeAttribute('aria-invalid');
+			}
+		}
+
+		const firstError = [...form.elements].find((e) => e.name && errors[e.name]);
+
+		if (firstError) {
+			firstError.focus();
+		} else {
+			const reparacionNueva = taller.nuevaReparacion(datos);
+			alCambiar(reparacionNueva);
+
+			form.reset();
+			form.elements.cliente.focus();
+		}
+	});
 }
 
 // ➕ OPCIONAL (para ir a por nota) · Editar las horas en el sitio. celda es un <span class="horas">2 h</span>:
@@ -59,5 +94,5 @@ export function conectarAlta(form, taller, alCambiar) {
 //                   si está bien, la celda vuelve a ser texto con las horas nuevas («2.5 h») y alGuardar(2.5);
 //          - Escape: la celda vuelve a ser el texto de antes («2 h») y NO se llama a alGuardar (nada cambia).
 export function editarHoras(celda, horas, alGuardar) {
-  throw new Error("Sin hacer");
+	throw new Error('Sin hacer');
 }

@@ -18,20 +18,20 @@
 //   <button type="button" data-accion="empezar"><span class="icono">🔧</span> Empezar</button>
 // Todo con createElement y textContent: aunque el texto trajera etiquetas, se vería como texto.
 export function crearBoton(accion, icono, texto) {
-  const boton = document.createElement("button");
-  boton.type = "button";
-  boton.dataset.accion = accion;
-  const span = document.createElement("span");
-  span.className = "icono";
-  span.textContent = icono;
-  boton.append(span, ` ${texto}`);
-  return boton;
+	const boton = document.createElement('button');
+	boton.type = 'button';
+	boton.dataset.accion = accion;
+	const span = document.createElement('span');
+	span.className = 'icono';
+	span.textContent = icono;
+	boton.append(span, ` ${texto}`);
+	return boton;
 }
 
 // 🪜 ESCALERA ──────────────────────────────────────────────────────────────────
 // 🪜 1 · Un párrafo con esa clase y ese texto: crearDato("bici", "Orbea") → <p class="bici">Orbea</p>
 export function crearDato(clase, texto) {
-  throw new Error("Sin hacer");
+	throw new Error('Sin hacer');
 }
 
 // ✍️ TU TURNO ─────────────────────────────────────────────────────────────────
@@ -45,7 +45,7 @@ export function crearDato(clase, texto) {
 //            «lista»     → ninguno
 //        ¡Ojo! El cliente y la bici los escribe la gente en un formulario: nada de innerHTML con ellos.
 export function crearTarjeta(reparacion) {
-  throw new Error("Sin hacer");
+	throw new Error('Sin hacer');
 }
 
 // ✍️ 2 · Pinta la lista desde el modelo. Cada vez que se llama, la lista queda SOLO con estas tarjetas

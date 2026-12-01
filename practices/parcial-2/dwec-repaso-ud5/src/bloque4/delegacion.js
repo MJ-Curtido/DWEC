@@ -5,19 +5,19 @@
 // La lista es la del bloque 2: <ul id="reparaciones"> con una tarjeta <li class="reparacion" data-id="…"> por
 // reparación, y en cada tarjeta, como mucho, un botón:
 //   <button type="button" data-accion="empezar"><span class="icono">🔧</span> Empezar</button>
-import { ErrorTaller } from "../modelo/errores.js";
-import { pintarLista } from "../bloque2/pintar.js";
+import { ErrorTaller } from '../modelo/errores.js';
+import { pintarLista } from '../bloque2/pintar.js';
 
 // 👀 EJEMPLO RESUELTO ─────────────────────────────────────────────────────────
 // Al pulsar en CUALQUIER sitio de una tarjeta (el h3, el total, el botón…), la tarjeta se marca o desmarca
 // con la clase «elegida». Un solo listener, en la lista: el clic sube desde lo que se pulsa (e.target)
 // hasta la lista, y closest busca hacia arriba la tarjeta. Si se pulsa fuera de las tarjetas, nada.
 export function elegirAlPulsar(lista) {
-  lista.addEventListener("click", (e) => {
-    const tarjeta = e.target.closest(".reparacion");
-    if (!tarjeta) return;
-    tarjeta.classList.toggle("elegida");
-  });
+	lista.addEventListener('click', (e) => {
+		const tarjeta = e.target.closest('.reparacion');
+		if (!tarjeta) return;
+		tarjeta.classList.toggle('elegida');
+	});
 }
 
 // 🪜 ESCALERA ──────────────────────────────────────────────────────────────────
@@ -26,7 +26,11 @@ export function elegirAlPulsar(lista) {
 //        enlace). El clic tiene que seguir subiendo: hay otros listeners más arriba que lo necesitan.
 //        Los enlaces sin data-interno, como siempre.
 export function enlacesInternos(raiz) {
-  throw new Error("Sin hacer");
+	raiz.addEventListener('click', (e) => {
+		const enlace = e.target.closest('[data-interno]');
+
+		if (enlace) e.preventDefault();
+	});
 }
 
 // ✍️ TU TURNO ─────────────────────────────────────────────────────────────────
@@ -41,7 +45,31 @@ export function enlacesInternos(raiz) {
 //        Tiene que funcionar aunque se pulse el <span> de dentro del botón y con las tarjetas que se
 //        pinten DESPUÉS. Y otros listeners de más arriba (document) tienen que seguir enterándose del clic.
 export function conectarAcciones(lista, taller, { mecanico, alCambiar, alError }) {
-  throw new Error("Sin hacer");
+	lista.addEventListener('click', (e) => {
+		const button = e.target.closest('button[data-accion]');
+		if (!button) return;
+
+		const card = button.closest('[data-id]');
+		if (!card) return;
+
+		const id = Number(card.dataset.id);
+		const action = button.dataset.accion;
+
+		try {
+			if (action) {
+				if (action === 'empezar') taller.asignar(id, mecanico);
+				else if (action === 'terminar') taller.terminar(id);
+
+				alCambiar();
+			}
+		} catch (e) {
+			if (e instanceof ErrorTaller) {
+				alError(e);
+			} else {
+				console.log(e);
+			}
+		}
+	});
 }
 
 // ➕ OPCIONAL (para ir a por nota) · Todo junto (usa pintarLista del bloque 2 y tu conectarAcciones):
@@ -53,5 +81,5 @@ export function conectarAcciones(lista, taller, { mecanico, alCambiar, alError }
 //          - si hay un ErrorTaller: su mensaje en #aviso (visible) y la lista como estaba.
 //        Por muchas veces que se llame a pintar(), un clic hace la acción UNA sola vez.
 export function montarLista(raiz, taller, mecanico) {
-  throw new Error("Sin hacer");
+	throw new Error('Sin hacer');
 }
