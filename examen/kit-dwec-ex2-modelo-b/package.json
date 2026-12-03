@@ -1,0 +1,9 @@
+{
+  "name": "dwec-ex2-modelo-b",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "entregar": "node base/entregar.mjs"
+  }
+}

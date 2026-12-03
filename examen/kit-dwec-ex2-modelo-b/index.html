@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cine Aurora · Parcial 2 DWEC · Modelo B</title>
+    <link rel="stylesheet" href="/base/estilos.css" />
+  </head>
+  <body>
+    <div class="pagina">
+      <header>
+        <span class="logo">🎬</span>
+        <div>
+          <h1>Cine Aurora</h1>
+          <p>Cartelera y taquilla · panel del cine</p>
+        </div>
+        <span class="modelo">Examen Parcial 2 · Modelo B</span>
+      </header>
+
+      <main id="cine">
+        <section class="ancho">
+          <div class="estado" id="estado" data-estado="sin">
+            <span class="punto"></span>
+            <span id="estado-texto">Sin cargar.</span>
+            <button type="button" id="recargar">Recargar</button>
+          </div>
+        </section>
+
+        <section>
+          <h2>Sesiones</h2>
+          <div class="orden" id="orden">
+            Ordenar por:
+            <button type="button" data-orden="hora">hora</button>
+            <button type="button" data-orden="pelicula">película</button>
+            <button type="button" data-orden="libres">plazas libres</button>
+          </div>
+          <ul class="lista"></ul>
+          <p class="mensaje" id="mensaje"></p>
+        </section>
+
+        <section>
+          <h2>Nueva sesión</h2>
+          <form id="nueva" novalidate>
+            <label>Película <input name="pelicula" autocomplete="off" /></label>
+            <label>
+              Hora <input name="hora" placeholder="18:30" autocomplete="off" />
+              <span class="error" id="error-hora"></span>
+            </label>
+            <label>Plazas <input name="plazas" type="number" min="0" value="80" /></label>
+            <label>
+              Sala
+              <select name="sala">
+                <option>Sala 1</option>
+                <option>Sala 2</option>
+                <option>Sala 3</option>
+                <option>Sala VIP</option>
+              </select>
+            </label>
+            <label class="casilla"><input type="checkbox" name="vip" /> Sesión VIP (+4,50 €)</label>
+            <button class="primario">Añadir sesión</button>
+          </form>
+        </section>
+
+        <section class="ancho">
+          <h2>Reservas de hoy</h2>
+          <div class="resumen" id="resumen"></div>
+        </section>
+      </main>
+
+      <aside class="avisos" id="avisos" hidden>
+        <strong>Avisos del kit</strong>
+        <ul></ul>
+      </aside>
+    </div>
+    <script type="module" src="/base/pagina.js"></script>
+  </body>
+</html>

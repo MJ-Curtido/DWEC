@@ -1,0 +1,8 @@
+[
+  { "id": "s1", "pelicula": "El faro del norte", "sala": "Sala 1", "hora": "18:00", "precio": 7.5, "libres": 42 },
+  { "id": "s2", "pelicula": "Robots en la Luna", "sala": "Sala VIP", "hora": "19:30", "precio": 7.5, "libres": 6, "vip": true },
+  { "id": "s3", "pelicula": "La última receta", "sala": "Sala 2", "hora": "20:15", "precio": 7.5, "libres": 0 },
+  { "id": "s4", "pelicula": "Tormenta de verano", "sala": "Sala 3", "hora": "22:00", "precio": 6, "libres": 15 },
+  { "id": "s5", "pelicula": "Pequeños gigantes", "sala": "Sala 1", "hora": "16:45", "precio": 6, "libres": 80 },
+  { "id": "s6", "pelicula": "Noche de estrellas", "sala": "Sala VIP", "hora": "22:30", "precio": 8, "libres": 3, "vip": true }
+]

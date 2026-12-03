@@ -1,0 +1,37 @@
+// DWEC · Parcial 2 · Ajustes de VS Code para el examen (NO los cambies).
+// Se aplican en el VS Code del examen (./examen.sh code), que además
+// arranca sin extensiones. Se vuelven a escribir cada vez que se abre.
+{
+  // --- Sin IA: ni chat, ni agentes, ni sugerencias "fantasma" que rellenan código ---
+  "chat.disableAIFeatures": true,
+  "chat.agent.enabled": false,
+  "chat.commandCenter.enabled": false,
+  "workbench.settings.showAISearchToggle": false,
+  "github.copilot.enable": { "*": false },
+  "github.copilot.nextEditSuggestions.enabled": false,
+  "geminicodeassist.enable": false,
+  "editor.inlineSuggest.enabled": false,
+
+  // --- Sin extensiones: no se puede instalar ninguna durante el examen ---
+  "extensions.allowed": { "*": false },
+  "extensions.autoUpdate": false,
+  "extensions.autoCheckUpdates": false,
+  "extensions.ignoreRecommendations": true,
+
+  // --- Autocompletado clásico (IntelliSense, sin IA): nombres de variables y métodos ---
+  // Para quitarlo también, cambia estos valores a false / "off":
+  "editor.quickSuggestions": { "other": true, "comments": false, "strings": false },
+  "editor.suggestOnTriggerCharacters": true,
+  "editor.wordBasedSuggestions": "matchingDocuments",
+  "editor.parameterHints.enabled": true,
+
+  // --- Arranque limpio ---
+  "security.workspace.trust.enabled": false,
+  "workbench.startupEditor": "none",
+  "workbench.tips.enabled": false,
+  "update.mode": "none",
+  "telemetry.telemetryLevel": "off",
+  "files.autoSave": "afterDelay",
+  "files.autoSaveDelay": 1000,
+  "files.exclude": { ".registro": true, "imagen": true, "manifiesto.txt": true }
+}

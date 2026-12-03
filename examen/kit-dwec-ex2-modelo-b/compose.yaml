@@ -1,0 +1,18 @@
+# DWEC · Examen Parcial 2 · Modelo B · Cine Aurora
+# Se maneja con ./examen.sh (./examen.sh ayuda). La página: http://localhost:6002 (se recarga sola al guardar).
+name: dwec-ex2b
+
+services:
+  web:
+    image: dwec-ex2:1
+    build: ./imagen
+    working_dir: /examen
+    user: "${UID_EXAMEN:-1000}:${GID_EXAMEN:-1000}"
+    volumes:
+      - .:/examen
+    environment:
+      TZ: "CET-1CEST,M3.5.0,M10.5.0/3"   # hora de España (la imagen no trae tzdata)
+    init: true
+    ports:
+      - "127.0.0.1:6002:5173"
+    command: ["vite", "--host", "0.0.0.0", "--port", "5173", "--strictPort", "--clearScreen", "false", "--configLoader", "native"]
