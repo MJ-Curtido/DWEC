@@ -4,17 +4,21 @@
 
 // 👀 Ejemplo resuelto: una caja con título y lo que le metas dentro.
 export function Caja({ titulo, children }) {
-  return (
-    <section className="caja">
-      <h2>{titulo}</h2>
-      {children}
-    </section>
-  );
+	return (
+		<section className="caja">
+			<h2>{titulo}</h2>
+			{children}
+		</section>
+	);
 }
 
 // 🪜 Aviso({ tipo = "info", children }) → <div role="note" className="aviso aviso--info">…lo de dentro…</div>
-export function Aviso({ tipo = "info", children }) {
-  throw new Error("Sin hacer");
+export function Aviso({ tipo = 'info', children }) {
+	return (
+		<div role="note" className={`aviso aviso--${tipo}`}>
+			{children}
+		</div>
+	);
 }
 
 // ✍️ Estanteria({ nombre, children }) →
@@ -24,7 +28,12 @@ export function Aviso({ tipo = "info", children }) {
 //    </section>
 //    Si no le meten nada dentro (children es undefined), en vez del <div> sale <p>Estantería vacía</p>.
 export function Estanteria({ nombre, children }) {
-  throw new Error("Sin hacer");
+	return (
+		<section className="estanteria">
+			<h2>{nombre}</h2>
+			{children === undefined ? <p>Estantería vacía</p> : <div className="libros">{children}</div>}
+		</section>
+	);
 }
 
 // ✍️ Pagina({ cabecera, pie, children }) → un marco con TRES huecos: dos props con JSX dentro y children.
@@ -35,5 +44,11 @@ export function Estanteria({ nombre, children }) {
 //    </div>
 //    Si no le pasan pie, no sale el <footer> (ni vacío).
 export function Pagina({ cabecera, pie, children }) {
-  throw new Error("Sin hacer");
+	return (
+		<div className="pagina">
+			<header>{cabecera}</header>
+			<main>{children}</main>
+			{pie && <footer>{pie}</footer>}
+		</div>
+	);
 }
